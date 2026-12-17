@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Edit Remote Desktop Connection
+Name[pt_BR]=Editar conexão de Área de Trabalho Remota
+Comment=Open an .rdp file for editing without connecting
+Comment[pt_BR]=Abre um arquivo .rdp para edição, sem conectar
+Exec=zenor-remote-desktop /edit %f
+Icon=zenor-remote-desktop
+Terminal=false
+NoDisplay=true
+MimeType=application/x-rdp;
+Categories=Network;RemoteAccess;Qt;

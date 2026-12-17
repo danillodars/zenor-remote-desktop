@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Open SSH link
+Name[pt_BR]=Abrir link SSH
+Comment=Open an ssh:// address in a Zenor terminal, after confirmation
+Comment[pt_BR]=Abre um endereço ssh:// num terminal do Zenor, depois de confirmar
+Exec=zenor-remote-desktop %u
+Icon=zenor-remote-desktop
+Terminal=false
+NoDisplay=true
+MimeType=x-scheme-handler/ssh;
+Categories=Network;RemoteAccess;Qt;

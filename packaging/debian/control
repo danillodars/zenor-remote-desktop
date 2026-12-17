@@ -1,0 +1,95 @@
+Source: zenor-remote-desktop
+Section: net
+Priority: optional
+Maintainer: Danillo <13582447+danillodars@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake (>= 3.22),
+               ninja-build,
+               pkgconf,
+               qt6-base-dev (>= 6.4),
+               qt6-declarative-dev (>= 6.4),
+               qt6-l10n-tools,
+               freerdp3-dev,
+               libwinpr3-dev,
+               libx11-dev,
+               libssh-dev (>= 0.10),
+               libvterm-dev,
+               openssl <!nocheck>,
+               openssh-client <!nocheck>,
+               openssh-server <!nocheck>,
+               openssh-sftp-server <!nocheck>,
+               tmux <!nocheck>,
+               xauth <!nocheck>,
+               qml6-module-qtquick <!nocheck>,
+               qml6-module-qtquick-controls <!nocheck>,
+               qml6-module-qtquick-templates <!nocheck>,
+               qml6-module-qtquick-layouts <!nocheck>,
+               qml6-module-qtquick-dialogs <!nocheck>,
+               qml6-module-qtquick-window <!nocheck>,
+               qml6-module-qtqml <!nocheck>,
+               qml6-module-qtqml-models <!nocheck>,
+               qml6-module-qtqml-workerscript <!nocheck>,
+               qml6-module-qtcore <!nocheck>,
+               qml6-module-qt-labs-folderlistmodel <!nocheck>,
+               qml6-module-qt-labs-settings <!nocheck>
+Standards-Version: 4.6.2
+Homepage: https://github.com/danillodars/zenor-remote-desktop
+Rules-Requires-Root: no
+
+Package: zenor-remote-desktop
+Architecture: amd64 arm64
+# Tudo o que o Zenor carrega ou executa neste computador fica em Depends, para
+# uma instalação sem os recomendados também sair completa:
+#  - qt6-qpa-plugins e qt6-wayland: sem eles a janela não abre no X11 e no
+#    Wayland (a biblioteca do Qt só os recomenda);
+#  - libsecret-tools e um cofre de senhas: senhas salvas;
+#  - fuse3: colar no Linux arquivos copiados no Windows;
+#  - xauth: X11 por SSH; putty-tools: importar chaves .ppk.
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         qt6-qpa-plugins,
+         qt6-wayland,
+         qml6-module-qtquick,
+         qml6-module-qtquick-controls,
+         qml6-module-qtquick-templates,
+         qml6-module-qtquick-layouts,
+         qml6-module-qtquick-dialogs,
+         qml6-module-qtquick-window,
+         qml6-module-qtqml,
+         qml6-module-qtqml-models,
+         qml6-module-qtqml-workerscript,
+         qml6-module-qtcore,
+         qml6-module-qt-labs-folderlistmodel,
+         qml6-module-qt-labs-settings,
+         libsecret-tools,
+         gnome-keyring | kwalletmanager | libkf6wallet-bin | libkf5wallet-bin | keepassxc,
+         fuse3,
+         xauth,
+         putty-tools
+# Serviços do sistema: impressoras, cartões inteligentes e agente de chaves.
+# O apt também os instala por padrão; quem não os quer pode recusar.
+Recommends: cups,
+            pcscd,
+            openssh-client,
+            xdg-utils
+# Faixa do FreeRDP testada nesta versão (PRD de robustez, CMP-06). Sem
+# limite superior em Depends: seguraria as atualizações de segurança do
+# FreeRDP do sistema. A ajuda avisa quando a versão carregada está fora da
+# faixa; os defeitos conhecidos ficam em src/core/FreeRdpCompat.cpp.
+XB-FreeRDP-Tested: 3.32.0 - 3.33.1
+Description: Cliente de Área de Trabalho Remota (RDP) e SSH
+ Cliente RDP nativo para Debian e derivados que se comporta como a
+ Conexão de Área de Trabalho Remota do Windows (mstsc): mesma janela e
+ abas de opções, mesmos atalhos de teclado (Ctrl+Alt+End, Ctrl+Alt+Break,
+ Alt+Page Up...), arquivos .rdp com fidelidade e a mesma linha de comando
+ (/v:, /f, /admin, /multimon, /edit...).
+ .
+ Inclui NLA/TLS com validação e fixação de certificados, reconexão
+ automática, área de transferência com texto, HTML, RTF, imagens e
+ arquivos, unidades, impressoras, áudio, microfone, cartões inteligentes,
+ RD Gateway e múltiplos monitores. Construído sobre FreeRDP 3 e Qt 6.
+ .
+ Também conecta a servidores por SSH (libssh): terminal em abas e
+ dividido, arquivos do servidor (SFTP), túneis, X11, chaves, servidor de
+ salto, execução em vários servidores, comandos salvos, macros e
+ importação das sessões do MobaXterm e do PuTTY.

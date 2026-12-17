@@ -1,0 +1,168 @@
+# CI do Zenor Remote Desktop.
+# Estágios: lint -> build/test (matriz de distros) -> compat -> package -> verify.
+#
+# Agendamento (CMP-04): crie em CI/CD > Schedules um agendamento semanal
+# para o branch main; ele roda o job compat:freerdp-latest.
+
+stages:
+  - lint
+  - build
+  - compat
+  - package
+  - verify
+
+variables:
+  DEBIAN_FRONTEND: noninteractive
+  # Compilação, testes unitários, teste de ponta a ponta (servidor RDP de
+  # teste com freerdp-server3 + openssl) e teste de fumaça da interface
+  # (QML na plataforma offscreen: precisa dos módulos QML em tempo de teste).
+  APT_DEPS: >-
+    build-essential cmake ninja-build pkgconf
+    qt6-base-dev qt6-declarative-dev qt6-l10n-tools
+    freerdp3-dev libwinpr3-dev libx11-dev openssl
+    libssh-dev libvterm-dev openssh-server openssh-sftp-server openssh-client tmux xauth
+    qml6-module-qtquick qml6-module-qtquick-controls
+    qml6-module-qtquick-templates qml6-module-qtquick-layouts
+    qml6-module-qtquick-dialogs qml6-module-qtquick-window
+    qml6-module-qtqml qml6-module-qtqml-models
+    qml6-module-qtqml-workerscript qml6-module-qtcore
+    qml6-module-qt-labs-folderlistmodel qml6-module-qt-labs-settings
+  # O mesmo, sem o FreeRDP do sistema (compat:freerdp-latest compila o seu).
+  APT_DEPS_NO_FREERDP: >-
+    build-essential cmake ninja-build pkgconf git
+    qt6-base-dev qt6-declarative-dev qt6-l10n-tools libx11-dev openssl
+    libssh-dev libvterm-dev openssh-server openssh-sftp-server openssh-client tmux xauth
+    libssl-dev zlib1g-dev libcjson-dev libicu-dev
+    qml6-module-qtquick qml6-module-qtquick-controls
+    qml6-module-qtquick-templates qml6-module-qtquick-layouts
+    qml6-module-qtquick-dialogs qml6-module-qtquick-window
+    qml6-module-qtqml qml6-module-qtqml-models
+    qml6-module-qtqml-workerscript qml6-module-qtcore
+    qml6-module-qt-labs-folderlistmodel qml6-module-qt-labs-settings
+
+# Versão fixa do clang-format: versões diferentes formatam diferente.
+lint:clang-format:
+  stage: lint
+  image: ubuntu:24.04
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq clang-format-18 git >/dev/null
+  script:
+    - clang-format-18 --dry-run --Werror $(git ls-files '*.cpp' '*.h')
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH
+
+.build_template: &build_template
+  stage: build
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq $APT_DEPS >/dev/null
+  script:
+    - cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DZENOR_WERROR=ON
+    - ninja -C build
+    - ctest --test-dir build --output-on-failure
+  artifacts:
+    when: always
+    paths: [build/Testing, build/apps/desktop/ui-snapshots]
+    expire_in: 1 week
+
+build:ubuntu-lts:
+  <<: *build_template
+  image: ubuntu:24.04
+
+# Debian stable (13) e testing trazem FreeRDP 3; a matriz oficial começa
+# pelo Ubuntu LTS. Testing segue como best effort.
+build:debian-testing:
+  <<: *build_template
+  image: debian:testing
+  allow_failure: true
+
+build:sanitizers:
+  stage: build
+  image: ubuntu:24.04
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq $APT_DEPS >/dev/null
+  script:
+    - cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug
+      -DZENOR_BUILD_DESKTOP=OFF
+      -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
+      -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+    - ninja -C build-asan
+    # NFR-16: o interpretador do terminal recebe bytes de servidores, então
+    # roda muito mais rodadas de fuzzing aqui do que no teste comum.
+    - ZENOR_FUZZ_ROUNDS=20000 ctest --test-dir build-asan --output-on-failure
+
+# CMP-04: o Zenor contra a última versão publicada do FreeRDP, compilada do
+# código-fonte. O FreeRDP do sistema é atualizado sem recompilar o Zenor
+# (foi assim que a 3.33.1 quebrou as conexões em 04/12/2026); aqui uma
+# regressão aparece antes do usuário. Falha = aviso no pipeline, sem
+# bloquear. O teste de ponta a ponta da lista de chaves (CMP-03) diz se a
+# tabela de contornos (src/core/FreeRdpCompat.cpp) ainda vale.
+compat:freerdp-latest:
+  stage: compat
+  image: ubuntu:24.04
+  allow_failure: true
+  timeout: 90m
+  variables:
+    FREERDP_PREFIX: /opt/freerdp
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq $APT_DEPS_NO_FREERDP >/dev/null
+  script:
+    - FREERDP_TAG=$(git ls-remote --tags --refs https://github.com/FreeRDP/FreeRDP.git '3.*'
+      | sed 's|.*refs/tags/||' | grep -E '^3\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+    - echo "FreeRDP mais novo publicado - $FREERDP_TAG"
+    - git clone --depth 1 --branch "$FREERDP_TAG" https://github.com/FreeRDP/FreeRDP.git /tmp/freerdp
+    - cmake -S /tmp/freerdp -B /tmp/freerdp-build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      -DCMAKE_INSTALL_PREFIX=$FREERDP_PREFIX -DWITH_SERVER=ON -DWITH_CLIENT=ON
+      -DWITH_X11=OFF -DWITH_WAYLAND=OFF -DWITH_CLIENT_SDL=OFF -DWITH_SAMPLE=OFF
+      -DWITH_PROXY=OFF -DWITH_SHADOW=OFF -DWITH_PLATFORM_SERVER=OFF -DWITH_MANPAGES=OFF
+      -DWITH_FFMPEG=OFF -DWITH_SWSCALE=OFF -DWITH_DSP_FFMPEG=OFF -DWITH_CUPS=OFF
+      -DWITH_PULSE=OFF -DWITH_ALSA=OFF -DWITH_OSS=OFF -DWITH_PCSC=OFF -DWITH_FUSE=OFF
+      -DWITH_KRB5=OFF -DWITH_WEBVIEW=OFF -DCHANNEL_URBDRC=OFF -DWITH_OPENH264=OFF
+    - ninja -C /tmp/freerdp-build install
+    - export PKG_CONFIG_PATH=$FREERDP_PREFIX/lib/pkgconfig:$FREERDP_PREFIX/lib/x86_64-linux-gnu/pkgconfig
+    - export LD_LIBRARY_PATH=$FREERDP_PREFIX/lib:$FREERDP_PREFIX/lib/x86_64-linux-gnu
+    - pkg-config --modversion freerdp3 freerdp-server3
+    - cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+    - ninja -C build
+    - ctest --test-dir build --output-on-failure
+  artifacts:
+    when: always
+    paths: [build/Testing]
+    expire_in: 2 weeks
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_BRANCH == "main"
+
+# ENG-02: o .deb de cada versão sai daqui, a partir de uma tag vX.Y.Z (a
+# versão da tag tem de ser a do changelog), e fica em dist/ (ENG-05). No
+# main gera uma prévia, sem publicar.
+package:deb:
+  stage: package
+  image: ubuntu:24.04
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq $APT_DEPS devscripts debhelper >/dev/null
+  script:
+    - ln -snf packaging/debian debian
+    - VERSION=$(dpkg-parsechangelog -S Version)
+    - if [ -n "$CI_COMMIT_TAG" ] && [ "v${VERSION%-*}" != "$CI_COMMIT_TAG" ]; then
+        echo "A tag $CI_COMMIT_TAG não corresponde ao changelog ($VERSION)"; exit 1; fi
+    - dpkg-buildpackage -us -uc -b
+    - mkdir -p dist && mv ../*.deb dist/
+    - ls -l dist/
+  artifacts:
+    paths: [dist/]
+    expire_in: 90 days
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == "main"
+
+# O .deb instalado num sistema limpo, só com as dependências obrigatórias,
+# tem de abrir sem faltar nada.
+package:install:
+  stage: verify
+  image: ubuntu:24.04
+  needs: ["package:deb"]
+  script:
+    - bash scripts/check-deb-install.sh dist/*.deb
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == "main"

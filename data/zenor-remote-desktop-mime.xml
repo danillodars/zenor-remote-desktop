@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tipo dos arquivos de Conexão de Área de Trabalho Remota (.rdp), para o
+     gerenciador de arquivos abrir com o Zenor (dois cliques conectam). -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-rdp">
+    <comment>Remote Desktop Connection file</comment>
+    <comment xml:lang="pt_BR">Arquivo de Conexão de Área de Trabalho Remota</comment>
+    <glob pattern="*.rdp"/>
+    <sub-class-of type="text/plain"/>
+    <icon name="zenor-remote-desktop"/>
+  </mime-type>
+</mime-info>

@@ -1,0 +1,273 @@
+zenor-remote-desktop (0.5.0-1) unstable; urgency=medium
+
+  * Conexões SSH na mesma lista das conexões do Windows:
+    terminal em abas e dividido, arquivos do servidor (SFTP), túneis
+    locais, remotos e SOCKS5, X11, chaves (criar, instalar, importar do
+    PuTTY), servidor de salto, proxy, sessões que sobrevivem à queda com o
+    tmux, digitar em vários terminais, executar em um grupo, comandos
+    salvos, macros, aviso de comando terminado e monitor do servidor.
+  * Importa as sessões do MobaXterm, do PuTTY e do ~/.ssh/config, sem
+    senhas e com prévia do que entra.
+  * Marca "Produção" na conexão ou no grupo: as ações perigosas passam a
+    nomear o servidor e pedir confirmação.
+  * Uma conexão do Windows pode passar por um servidor SSH; certificado,
+    senha e histórico continuam sendo os do computador final.
+  * Abre links ssh:// (com confirmação) e /ssh:usuario@servidor.
+  * O pacote instala tudo o que o programa usa: libssh, libvterm, os
+    plugins do Qt para X11 e Wayland, cofre de senhas, fuse3, xauth e
+    putty-tools passam a ser dependências obrigatórias.
+  * Com o FreeRDP 3.15 (Debian 13), um servidor sem NLA pedia a senha duas
+    vezes.
+
+ -- Danillo <13582447+danillodars@users.noreply.github.com>  Wed, 16 Dec 2026 12:00:00 -0400
+
+zenor-remote-desktop (0.4.3-1) unstable; urgency=medium
+
+  * O cofre de senhas é consultado numa thread própria: com o chaveiro
+    bloqueado ou sem resposta, a janela avisa que espera o cofre e continua
+    respondendo, em vez de congelar. Sem resposta em 2 minutos, a senha é
+    pedida; o secret-tool que não responde é encerrado.
+  * Guardar uma senha nova não apaga mais a anterior antes da hora: se a
+    gravação falha, a anterior continua valendo. Uma falha ao editar a
+    senha salva aparece na tela inicial.
+  * O secret-tool roda sempre em UTF-8: fora de um locale UTF-8 ele
+    recusava textos com acento, e o nome do usuário não era gravado.
+  * Cancelar uma cópia e limpar a lista antes de ela parar não deixa mais
+    a fila de transferências parada.
+
+ -- Danillo <13582447+danillodars@users.noreply.github.com>  Sun, 13 Dec 2026 20:00:00 -0400
+
+zenor-remote-desktop (0.4.2-1) unstable; urgency=medium
+
+  * Segurança: "Não perguntar novamente" no aviso de confiança de arquivos
+    .rdp valia para qualquer unidade e qualquer gateway do mesmo
+    computador. Agora vale só para as unidades e o gateway aceitos; um
+    arquivo que peça outra pasta ou outro gateway volta a perguntar.
+    Aprovações antigas não têm esses detalhes: arquivos que usam unidades
+    ou gateway perguntam mais uma vez.
+  * Arquivos de mesmo nome soltos juntos, ou com a fila ainda andando, não
+    se sobrescrevem mais na pasta de transferência: o segundo ganha outro
+    nome, como "x (1).txt". Vale também para pastas e para nomes que ficam
+    iguais depois de ajustados ao Windows.
+  * O que foi copiado antes de conectar, ou entre a queda e a reconexão,
+    chega ao Windows: o início da sessão descartava o conteúdo. A lista de
+    formatos só é enviada depois do Monitor Ready.
+
+ -- Danillo <13582447+danillodars@users.noreply.github.com>  Sun, 13 Dec 2026 18:00:00 -0400
+
+zenor-remote-desktop (0.4.1-1) unstable; urgency=medium
+
+  * Janela da sessão como no Windows (PRD janela e tela inteira): uma
+    sessão em tela inteira, minimizada pela barra do Zenor ou pelo sistema,
+    volta em tela inteira; maximizar deixa a sessão numa janela maximizada,
+    em vez de levar à tela inteira (muda o TEL-05 do PRD de paridade);
+    Ctrl+Alt+Break e o botão da barra alternam entre a tela inteira e o
+    último modo em janela, normal ou maximizada.
+  * Minimizar e restaurar não mandam nova resolução ao Windows; o mesmo
+    pedido de resolução não se repete enquanto o servidor não responde, e
+    cada pedido fica no log de diagnóstico.
+  * Com vários monitores, as janelas dos monitores extras somem e voltam
+    com a sessão e ficam fora da barra de tarefas (X11).
+  * Ao restaurar, o foco volta à sessão; senha, aviso de identidade, erro
+    ou fim da sessão com a janela minimizada fazem a janela pedir atenção
+    na barra de tarefas.
+  * Sem resolução dinâmica, a janela maximizada mostra a área remota
+    centralizada sobre o fundo da sessão.
+  * O servidor de teste ganhou o canal de controle de exibição, e um teste
+    pela janela real confere minimizar, maximizar e a resolução.
+
+ -- Danillo <13582447+danillodars@users.noreply.github.com>  Fri, 04 Dec 2026 20:00:00 -0400
+
+zenor-remote-desktop (0.4.0-2) unstable; urgency=medium
+
+  * Copiar e colar arquivos entre o Linux e o Windows não funcionava (só o
+    texto passava). O Zenor não anunciava ao Windows a transferência de
+    arquivos por FileContents (faltava avisar a camada de arquivos do
+    FreeRDP de que o cliente aceita arquivos), e o Windows desligava a
+    cópia de arquivos nos dois sentidos. Corrigidos também os dois passos
+    seguintes: a lista de arquivos enviada ao Windows ia sem o contador do
+    formato CLIPRDR_FILELIST, e a lista recebida do Windows não chegava ao
+    conversor do winpr, que devolvia a cópia anterior.
+  * A lista de formatos da área de transferência vai com msgFlags 0, como
+    pede o protocolo (o FreeRDP avisava "invalid flags" no log).
+  * O servidor de teste passou a seguir as regras do Windows para arquivos,
+    e um teste novo copia um arquivo em cada sentido.
+
+ -- Danillo <13582447+danillodars@users.noreply.github.com>  Fri, 04 Dec 2026 19:10:00 -0400
+
+zenor-remote-desktop (0.4.0-1) unstable; urgency=medium
+
+  * Interface redesenhada (PRD do redesenho de UI/UX): tela inicial com um
+    campo que conecta ou busca, lista de conexões com favoritas, grupos,
+    recentes, "quando foi usada" e menu de contexto (conectar como outro
+    usuário, duplicar, renomear, exportar, remover com "Desfazer"); soltar
+    um .rdp na janela importa o arquivo pelo aviso de confiança.
+  * Editor da conexão em seis seções (Básico, Tela, Recursos, Desempenho,
+    Segurança e rede, Avançado), com busca de opções, nomes em linguagem
+    simples, o nome do Windows na dica e gravação automática. Desempenho
+    com Automático, Melhor qualidade, Mais leve e Manual.
+  * Tema claro e escuro, que segue o sistema (portal XDG) ou a escolha em
+    Preferências; ícones próprios; contraste WCAG AA medido nos testes.
+  * Pedido de senha "Entrar em <computador>" com mostrar a senha, aviso de
+    Caps Lock e erros junto do campo; aviso de certificado alterado em
+    destaque, com "Não conectar" como ação padrão.
+  * Sessão: etapas da conexão, barra com qualidade da conexão e ícones,
+    reconexão sobre a última imagem, tela de erro com o que fazer, "Tentar
+    de novo" e "Editar conexão" na seção ligada à causa.
+  * Ajuda em seções (primeiros passos, atalhos com busca, resolver
+    problemas, sobre); Preferências com tema, idioma, senhas salvas,
+    sessão e o log de diagnóstico (antes na Ajuda).
+  * Ícone simbólico do aplicativo; tradução en-US completa.
+
+ -- Danillo <13582447+danillodars@users.noreply.github.com>  Fri, 04 Dec 2026 23:00:00 -0400
+
+zenor-remote-desktop (0.3.0-1) unstable; urgency=medium
+
+  * Robustez da conexão (PRD de robustez, ROB-01 a ROB-06): a sessão só
+    conta como estabelecida com o primeiro quadro do servidor. Uma queda
+    logo depois do logon termina em "O computador remoto encerrou a
+    conexão logo depois do logon", sem reconexão automática; durante a
+    reconexão, a tela mostra a causa da última falha, e duas quedas
+    seguidas antes do primeiro quadro encerram as tentativas. A tela de
+    erro tem "Copiar detalhes".
+  * Diagnóstico (DIA-01 a DIA-05): Ajuda > "Gravar log de diagnóstico"
+    (na próxima conexão ou sempre) e a opção /log gravam o log do Zenor e
+    o do FreeRDP em ~/.cache/zenor-remote-desktop/logs, sem senhas, com
+    rotação e o número da tentativa em cada linha. A ajuda mostra as
+    versões do Zenor, do FreeRDP carregado e do Qt, abre a pasta de logs e
+    copia um relatório para o suporte.
+  * Compatibilidade com o FreeRDP (CMP-01 a CMP-06): contornos de defeitos
+    do FreeRDP numa tabela única, pela versão carregada; o cache
+    persistente desligado pelo contorno aparece em "Recursos desta
+    sessão"; teste de ponta a ponta da lista de chaves do cache; job do CI
+    com a última versão do FreeRDP; faixa testada declarada no pacote.
+  * Engenharia: a tradução das opções para o FreeRDP virou uma função
+    testada sem servidor; pacotes em dist/ (scripts/build-deb.sh e o CI).
+
+ -- Danillo <13582447+danillodars@users.noreply.github.com>  Fri, 04 Dec 2026 18:30:00 -0400
+
+zenor-remote-desktop (0.2.2-3) unstable; urgency=high
+
+  * A conexão a um Windows caía logo depois do logon, e o Zenor ficava em
+    "Conectando..." tentando de novo, quando o sistema tinha o FreeRDP
+    3.33.1 ou mais novo e o cache persistente de bitmaps já tinha entradas
+    (a partir da segunda conexão ao mesmo computador). Desde a 3.33.1 o
+    FreeRDP envia a lista de chaves do cache com os totais pela capacidade
+    de cada cache, não pelo número de chaves, e o Windows a recusa. Com
+    essas versões, conferidas na biblioteca carregada, o Zenor conecta sem
+    cache persistente.
+
+ -- Danillo <13582447+danillodars@users.noreply.github.com>  Fri, 04 Dec 2026 16:28:14 -0400
+
+zenor-remote-desktop (0.2.2-2) unstable; urgency=medium
+
+  * A conexão ficava em "Conectando..." para sempre quando o servidor
+    respondia depressa (rede local): o aviso de certificado era um sinal
+    emitido da thread da sessão e se perdia se chegasse antes de a janela da
+    sessão ficar pronta, com a sessão parada à espera da resposta. O defeito
+    vem desde a primeira versão. Os avisos de certificado e de credenciais
+    agora são entregues pela thread da interface, e só depois de a janela da
+    sessão avisar que está montada.
+  * Teste da conexão pela janela real contra um servidor de teste
+    (test_ui_session_e2e): credenciais, aviso de certificado, Sim e Não.
+
+ -- Danillo <13582447+danillodars@users.noreply.github.com>  Wed, 11 Nov 2026 09:41:29 -0400
+
+zenor-remote-desktop (0.2.2-1) unstable; urgency=high
+
+  * Segurança: um arquivo .rdp podia dispensar o próprio aviso de confiança.
+    A linha "zenor reviewed:i:1", em qualquer .rdp, fazia o Zenor conectar
+    sem o aviso, com as unidades, a área de transferência e o nível de
+    autenticação que o arquivo pedisse; "Salvar" num arquivo de origem
+    desconhecida também dispensava o aviso.
+    - o que dispensa o aviso fica fora do arquivo, em trusted_rdp: as
+      aprovações por computador e o SHA-256 do conteúdo dos arquivos que o
+      próprio usuário gravou pelo Zenor; "zenor reviewed" não é mais lida
+      nem gravada;
+    - salvar não dispensa o aviso, e nenhuma sessão começa com ele pendente;
+    - arquivos e favoritos gravados por versões anteriores mostram o aviso
+      até serem salvos de novo depois de aceito, ou até a caixa "Não
+      perguntar novamente" ser marcada.
+  * Abrir por arquivo .rdp (dois cliques), /edit, /v: ou pela última conexão
+    perdia o nome do computador: o campo "Computador" apagava o endereço ao
+    ser montado, e a conexão parava em "Digite o nome do computador remoto".
+  * Com dois cliques num .rdp ou com /v:, o pedido de credenciais e o aviso
+    de RemoteApp abriam na janela inicial ainda oculta; agora ela aparece
+    junto com o diálogo.
+  * Testes: aviso de confiança pelo AppController (test_rdp_review), registro
+    de arquivos próprios e SHA-256 (test_rdp_trust) e abertura da janela
+    real por última conexão, arquivo, /edit e /v: (test_ui_startup).
+
+ -- Danillo <13582447+danillodars@users.noreply.github.com>  Wed, 11 Nov 2026 07:55:47 -0400
+
+zenor-remote-desktop (0.2.1-2) unstable; urgency=medium
+
+  * Dois cliques num .rdp abriam para editar em vez de conectar: o GLib usa
+    o primeiro aplicativo do mimeinfo.cache (ordem de bytes dos nomes), e
+    "zenor-remote-desktop-edit.desktop" vinha antes da entrada principal.
+    A entrada de edição agora é zenor-remote-edit.desktop (continua em
+    "Abrir com"); teste de regressão das entradas .desktop.
+
+ -- Danillo <13582447+danillodars@users.noreply.github.com>  Tue, 10 Nov 2026 22:30:06 -0400
+
+zenor-remote-desktop (0.2.1-1) unstable; urgency=medium
+
+  * Correções da primeira conexão a um Windows real:
+    - o programa fechava sozinho (falha de segmentação) quando o Windows
+      ativava a área de transferência: a ponte do cliprdr lia o próprio
+      ponteiro em context->custom, que a camada de arquivos do FreeRDP
+      ocupa; agora usa um registro próprio, e o estado da ponte é protegido
+      contra a thread do canal e a da sessão;
+    - a conexão caía logo depois do logon: o canal gráfico do FreeRDP falha
+      quando o arquivo do cache persistente de bitmaps não existe ou não é
+      v3; o arquivo é validado e, se preciso, recriado antes de cada
+      conexão;
+    - o cache persistente (pedaços da tela remota) fica em pasta 0700 e
+      arquivo 0600;
+    - a janela da sessão não lê mais a sessão já liberada ao fechar.
+  * Testes: área de transferência real nos dois sentidos e depois de
+    reconectar; cache persistente lido e gravado pelo FreeRDP do sistema.
+
+ -- Danillo <13582447+danillodars@users.noreply.github.com>  Tue, 10 Nov 2026 22:15:01 -0400
+
+zenor-remote-desktop (0.2.0-1) unstable; urgency=medium
+
+  * Paridade com o MSTSC:
+    - janela de conexão e abas com os controles e textos do MSTSC, histórico
+      de computadores, Default.rdp, teclas de acesso e ajuda;
+    - arquivos .rdp regravados sem perder nada (só as linhas alteradas),
+      padrões do MSTSC, chaves novas e "Salvar como" em UTF-16LE;
+    - linha de comando do mstsc (/v, /f, /w /h, /admin, /g, /multimon, /span,
+      /public, /prompt, /edit, /l, /?) e abertura de .rdp pelo gerenciador
+      de arquivos;
+    - atalhos Ctrl+Alt+End/Break/Home, Alt+Page Up/Down, Alt+Insert,
+      Alt+Home, Alt+Delete e Ctrl+Alt+−/+; modos de captura do teclado;
+      sincronia de Caps/Num Lock; Pause correto; nada fica preso;
+    - cursor remoto, roda do mouse correta, botões soltos fora da janela;
+    - tela 1:1 com barras de rolagem, smart sizing, resolução dinâmica com
+      espera, pipeline gráfico, barra de conexão com qualidade da rede,
+      reconexão com contagem de tentativas, confirmação ao fechar e motivos
+      de desconexão do servidor;
+    - credenciais no estilo "Segurança do Windows", gravadas só após o
+      logon; aviso de certificado do MSTSC; aviso de confiança para .rdp de
+      origem desconhecida; unidades validadas pelo caminho real; segurança
+      RDP sem TLS desligada por padrão;
+    - área de transferência sob demanda (com RTF); pasta de transferência
+      por computador, compartilhada só após consentimento;
+    - tradução en-US.
+  * Testes: servidor RDP de teste (ponta a ponta) e teste de fumaça da
+    interface.
+
+ -- Danillo <13582447+danillodars@users.noreply.github.com>  Tue, 10 Nov 2026 22:00:00 -0300
+
+zenor-remote-desktop (0.1.0-1) unstable; urgency=medium
+
+  * Versão inicial de desenvolvimento (fase 1 do plano).
+  * Conexão RDP com NLA/TLS, validação de certificado e diagnóstico de erros.
+  * Interface Qt/QML estilo MSTSC com abas de opções e conexões salvas.
+  * Importação/exportação de arquivos .rdp com preservação de chaves
+    desconhecidas.
+  * Área de transferência de texto bidirecional.
+  * Credenciais no cofre do sistema (Secret Service via secret-tool).
+
+ -- Danillo <13582447+danillodars@users.noreply.github.com>  Tue, 07 Oct 2026 21:00:00 -0400

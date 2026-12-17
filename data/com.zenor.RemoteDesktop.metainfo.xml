@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.zenor.RemoteDesktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <name>Zenor Remote Desktop</name>
+  <summary>Área de Trabalho Remota do Windows e terminais SSH</summary>
+  <summary xml:lang="en">Windows Remote Desktop and SSH terminals</summary>
+  <description>
+    <p>
+      Cliente de Área de Trabalho Remota (RDP) para Debian e derivados, com
+      interface familiar ao Microsoft Remote Desktop Connection: conexão por
+      nome ou IP, NLA/TLS com validação de certificado, tela cheia, área de
+      transferência, favoritos e importação/exportação de arquivos .rdp.
+    </p>
+    <p>
+      Também conecta a servidores por SSH: terminal em abas, arquivos do
+      servidor (SFTP), túneis, chaves, execução de um comando em vários
+      servidores e importação das sessões do MobaXterm e do PuTTY.
+    </p>
+    <p xml:lang="en">
+      Remote Desktop (RDP) client for Debian and derivatives with an interface
+      familiar to Microsoft Remote Desktop Connection users: connect by name
+      or IP, NLA/TLS with certificate validation, fullscreen, clipboard,
+      favorites and .rdp file import/export.
+    </p>
+    <p xml:lang="en">
+      It also connects to servers over SSH: tabbed terminals, server files
+      (SFTP), tunnels, keys, running one command on several servers, and
+      importing MobaXterm and PuTTY sessions.
+    </p>
+  </description>
+  <launchable type="desktop-id">zenor-remote-desktop.desktop</launchable>
+  <url type="homepage">https://github.com/danillodars/zenor-remote-desktop</url>
+  <developer id="com.zenor">
+    <name>Zenor</name>
+  </developer>
+  <provides>
+    <binary>zenor-remote-desktop</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.5.0" date="2026-12-16">
+      <description>
+        <p>Conexões SSH na mesma lista das conexões do Windows: terminal em abas e dividido, arquivos do servidor, túneis, programas gráficos (X11), chaves, servidor de salto, sessões que sobrevivem à queda (tmux), digitar em vários terminais, executar em um grupo, comandos salvos, macros, monitor do servidor e importação do MobaXterm, do PuTTY e do ~/.ssh/config. Uma conexão do Windows também pode passar por um servidor SSH.</p>
+      </description>
+    </release>
+    <release version="0.4.3" date="2026-12-13">
+      <description>
+        <p>Correções. Com o chaveiro do sistema bloqueado, a janela não congela mais: o Zenor avisa que espera o cofre de senhas e continua respondendo. Se a gravação de uma senha nova falha, a anterior continua valendo. Nomes de usuário com acento são guardados em qualquer idioma do sistema. Cancelar uma cópia e limpar a lista não interrompe mais as transferências seguintes.</p>
+      </description>
+    </release>
+    <release version="0.4.2" date="2026-12-13">
+      <description>
+        <p>Correções. O aviso de confiança de arquivos .rdp volta a aparecer quando o arquivo pede outra pasta ou usa outro gateway, mesmo com "Não perguntar novamente" marcado para o computador. Arquivos de mesmo nome soltos na sessão chegam todos, sem um substituir o outro. O que foi copiado antes de conectar, ou durante a reconexão, pode ser colado no Windows.</p>
+      </description>
+    </release>
+    <release version="0.4.1" date="2026-12-04">
+      <description>
+        <p>A janela da sessão se comporta como no Windows: minimizada em tela inteira, volta em tela inteira; maximizar deixa a sessão numa janela maximizada, e Ctrl+Alt+Break volta a ela; minimizar e restaurar não mudam a resolução do Windows. Com vários monitores, todos somem e voltam juntos, com um item só na barra de tarefas. Pedidos da sessão com a janela minimizada (senha, aviso, erro) fazem a janela pedir atenção na barra de tarefas.</p>
+      </description>
+    </release>
+    <release version="0.4.0" date="2026-12-04">
+      <description>
+        <p>Interface nova, em linguagem simples: um campo na tela inicial conecta ou busca nas conexões salvas; a lista separa favoritas, grupos e recentes; o editor da conexão tem seis seções, busca de opções e grava sozinho. Tema claro e escuro que segue o sistema, pedido de senha com aviso de Caps Lock, telas de erro que dizem o que fazer, e Preferências com tema, idioma, senhas salvas e o log de diagnóstico.</p>
+      </description>
+    </release>
+    <release version="0.3.0" date="2026-12-04">
+      <description>
+        <p>Uma conexão que cai logo depois do logon termina numa mensagem clara, sem reconectar sem fim; a reconexão mostra a causa da última falha e para depois de duas quedas seguidas antes de a área de trabalho aparecer. A tela de erro ganhou "Copiar detalhes". Na Ajuda: as versões do Zenor, do FreeRDP e do Qt, e o log de diagnóstico (também com /log), gravado só neste computador e sem senhas, com o relatório para o suporte. Recursos desligados para contornar defeitos do FreeRDP aparecem em "Recursos desta sessão".</p>
+      </description>
+    </release>
+    <release version="0.2.2" date="2026-11-11" urgency="high">
+      <description>
+        <p>Correção de segurança: nenhum arquivo .rdp consegue mais dispensar o próprio aviso de confiança. Corrige também a abertura por arquivo .rdp, /edit e /v:, que perdia o nome do computador, a conexão que ficava em "Conectando..." quando o aviso de certificado não aparecia, e a que caía logo depois do logon com o FreeRDP 3.33.1 ou mais novo.</p>
+      </description>
+    </release>
+    <release version="0.2.1" date="2026-11-10">
+      <description>
+        <p>Corrige a queda da conexão logo depois do logon e o fechamento inesperado do programa na primeira conexão a um Windows.</p>
+      </description>
+    </release>
+    <release version="0.2.0" date="2026-11-10">
+      <description>
+        <p>Paridade com a Conexão de Área de Trabalho Remota do Windows: mesma janela, atalhos, arquivos .rdp e linha de comando.</p>
+      </description>
+    </release>
+    <release version="0.1.0" date="2026-10-07">
+      <description>
+        <p>Versão inicial de desenvolvimento (fase 1 do plano).</p>
+      </description>
+    </release>
+  </releases>
+</component>

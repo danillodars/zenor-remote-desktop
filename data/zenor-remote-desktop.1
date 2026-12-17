@@ -1,0 +1,194 @@
+.TH ZENOR-REMOTE-DESKTOP 1 "Dezembro 2026" "zenor-remote-desktop 0.5.0" "Manual do Usuário"
+.SH NOME
+zenor-remote-desktop \- Conexão de Área de Trabalho Remota (RDP) e terminais SSH para Linux
+.SH SINOPSE
+.B zenor-remote-desktop
+.RI [ arquivo.rdp ]
+.RB [ /v: \fIcomputador\fR[: \fIporta\fR]]
+.RB [ /g: \fIgateway\fR]
+.RB [ /admin ]
+.RB [ /f [ ullscreen ]]
+.RB [ /w: \fIlargura\fR " " /h: \fIaltura\fR]
+.RB [ /public ]
+.RB [ /span ]
+.RB [ /multimon ]
+.RB [ /l ]
+.RB [ /prompt ]
+.RB [ /restrictedAdmin ]
+.RB [ /remoteGuard ]
+.RB [ /log ]
+.br
+.B zenor-remote-desktop /edit
+.I arquivo.rdp
+.br
+.B zenor-remote-desktop
+.BR /ssh: [ \fIusuario\fR@] \fIservidor\fR[: \fIporta\fR]
+.br
+.B zenor-remote-desktop
+.BR ssh:// [ \fIusuario\fR@] \fIservidor\fR[: \fIporta\fR]
+.SH DESCRIÇÃO
+.B zenor-remote-desktop
+conecta a computadores Windows (10/11, Server e RDS) pelo protocolo RDP e se
+comporta como a Conexão de Área de Trabalho Remota do Windows
+.RB ( mstsc ):
+mesma janela e abas de opções, mesmos atalhos, os mesmos arquivos
+.I .rdp
+e a mesma linha de comando.
+.PP
+Sem argumentos, abre a janela de conexão com as opções da última conexão.
+Com um arquivo
+.I .rdp
+ou com
+.BR /v ,
+conecta diretamente; um arquivo de origem desconhecida mostra antes um aviso
+com os recursos que ele pede. Nada escrito no arquivo dispensa esse aviso:
+só deixam de mostrá-lo os arquivos que o próprio usuário gravou pelo Zenor e
+os computadores aprovados com "Não perguntar novamente".
+.PP
+Também abre terminais SSH, em abas, com os arquivos do servidor, túneis e
+chaves. Usa a biblioteca libssh, o
+.I ~/.ssh/known_hosts
+e as chaves do OpenSSH, e entende os apelidos do
+.IR ~/.ssh/config .
+.SH OPÇÕES
+As opções também são aceitas com
+.B \-
+ou
+.B \-\-
+(por exemplo
+.BR \-\-v=servidor ).
+.TP
+.I arquivo.rdp
+Conecta usando o arquivo.
+.TP
+.BI /v: computador\fR[: porta\fR]
+Computador de destino.
+.TP
+.BI /g: gateway
+Servidor de Gateway da Área de Trabalho Remota (só junto de
+.BR /v ).
+.TP
+.B /admin
+Conecta à sessão de administração do servidor.
+.TP
+.BR /f ", " /fullscreen
+Inicia em tela inteira.
+.TP
+.BI /w: largura " /h:" altura
+Tamanho da área de trabalho remota (200 a 8192).
+.TP
+.B /public
+Modo público: não usa senhas salvas, cache em disco nem histórico.
+.TP
+.B /span
+Um único desktop atravessando os monitores.
+.TP
+.B /multimon
+Replica o layout de monitores deste computador.
+.TP
+.B /l
+Lista os monitores e seus identificadores (para
+.IR selectedmonitors ).
+.TP
+.B /prompt
+Sempre pede as credenciais.
+.TP
+.B /restrictedAdmin
+Não envia as credenciais ao computador remoto (implica
+.BR /admin ).
+.TP
+.B /remoteGuard
+Protege as credenciais com o Remote Credential Guard.
+.TP
+.B /log
+Grava o log de diagnóstico nesta execução (o do Zenor e o do FreeRDP, em
+nível de depuração), sem senhas. Também pela Ajuda, em "Gravar log de
+diagnóstico".
+.TP
+.BI /edit " arquivo.rdp"
+Abre o arquivo para edição, sem conectar.
+.TP
+.BI /ssh: usuario@servidor\fR[: porta\fR]
+Abre um terminal SSH no servidor. Sem usuário, vale o do
+.I ~/.ssh/config
+ou o Zenor pergunta.
+.TP
+.BI ssh:// usuario@servidor\fR[: porta\fR]
+O mesmo, para links. Pede confirmação antes de conectar; um link não pode
+trazer senha, comando nem túnel.
+.TP
+.B /?
+Mostra o uso.
+.SH ATALHOS
+.TP
+.B Ctrl+Alt+End
+Ctrl+Alt+Del no computador remoto.
+.TP
+.B Ctrl+Alt+Break
+Alterna entre tela inteira e janela (também Ctrl+Alt+Pause).
+.TP
+.B Ctrl+Alt+Home
+Mostra a barra de conexão e devolve o teclado a este computador.
+.TP
+.BR "Alt+Page Up" ", " "Alt+Page Down"
+Alt+Tab e Alt+Shift+Tab no remoto.
+.TP
+.B Alt+Insert
+Alt+Esc no remoto.
+.TP
+.B Alt+Home
+Menu Iniciar do remoto.
+.TP
+.B Alt+Delete
+Menu de sistema da janela ativa.
+.TP
+.BR "Ctrl+Alt+\-" ", " "Ctrl+Alt++"
+(teclado numérico) Capturas da janela ativa e da área de trabalho remota.
+.PP
+Alt+Tab e a tecla Windows vão para o computador remoto conforme a opção
+"Aplicar combinações de teclas do Windows". No Wayland, o sistema mantém os
+atalhos reservados; os atalhos acima funcionam sempre.
+.PP
+No terminal SSH: Ctrl+Shift+C e Ctrl+Shift+V copiam e colam, Ctrl+Shift+F
+busca, Ctrl+Shift+P abre os comandos salvos, Ctrl+Shift+T duplica a aba,
+Ctrl+Shift+W fecha, Ctrl+Tab alterna, Ctrl+Shift+E mostra os arquivos e F11
+alterna a tela inteira. Ctrl+C continua sendo a interrupção.
+.SH ARQUIVOS
+.TP
+.I ~/.config/zenor-remote-desktop/Default.rdp
+Opções da última conexão.
+.TP
+.I ~/.config/zenor-remote-desktop/connections/
+Favoritos, um arquivo .rdp por conexão.
+.TP
+.I ~/.config/zenor-remote-desktop/recent
+Computadores usados recentemente.
+.TP
+.I ~/.config/zenor-remote-desktop/known_hosts
+Impressões digitais SHA-256 de certificados aceitos por host:porta.
+.TP
+.I ~/.config/zenor-remote-desktop/trusted_rdp
+O que dispensa o aviso de arquivos .rdp: recursos aprovados por computador
+("Não perguntar novamente") e impressões digitais SHA-256 dos arquivos
+gravados pelo usuário.
+.TP
+.I ~/.cache/zenor-remote-desktop/logs/
+Log de diagnóstico, só quando ligado (pasta 0700, arquivos 0600; até 5
+arquivos de 10 MB). Nunca contém senhas.
+.TP
+.I ~/.config/zenor-remote-desktop/ssh/
+Conexões SSH, um arquivo .conf por conexão, sem senhas. Túneis, comandos
+salvos e macros ficam ao lado, em
+.IR tunnels.conf ", " commands.conf " e " macros.conf .
+.TP
+.I ~/.ssh/known_hosts
+Identidades dos servidores SSH, as mesmas do OpenSSH.
+.SH SEGURANÇA
+Senhas são guardadas apenas no cofre do sistema (Secret Service), com
+"Lembrar-me" e só depois de o logon dar certo; nunca em texto claro nem em
+argumentos de processo. A verificação TLS nunca é desabilitada por padrão,
+e a segurança RDP sem TLS fica desligada.
+.SH VEJA TAMBÉM
+.BR xfreerdp (1),
+.BR ssh (1),
+.BR ssh_config (5)

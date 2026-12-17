@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Zenor Remote Desktop
+Name[pt_BR]=Zenor Remote Desktop
+X-GNOME-FullName=Remote Desktop Connection
+X-GNOME-FullName[pt_BR]=Conexão de Área de Trabalho Remota
+GenericName=Remote Desktop and SSH Client
+GenericName[pt_BR]=Cliente de Área de Trabalho Remota e SSH
+Comment=Connect to Windows computers (RDP) and to servers over SSH
+Comment[pt_BR]=Conecte-se a computadores Windows (RDP) e a servidores por SSH
+Exec=zenor-remote-desktop %f
+Icon=zenor-remote-desktop
+Terminal=false
+Categories=Network;RemoteAccess;Qt;
+MimeType=application/x-rdp;
+Keywords=rdp;ssh;sftp;mobaxterm;putty;tunnel;remote;desktop;windows;mstsc;terminal;remote desktop connection;
+Keywords[pt_BR]=rdp;ssh;sftp;mobaxterm;putty;túnel;servidor;remoto;área de trabalho;windows;mstsc;terminal;
+StartupNotify=true
+StartupWMClass=zenor-remote-desktop
